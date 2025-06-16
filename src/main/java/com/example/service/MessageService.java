@@ -29,4 +29,19 @@ public class MessageService {
     {
         return messageRepository.findById(id).get();
     }
+
+    public void deleteMessage(Message message)
+    {
+        messageRepository.delete(message);
+    }
+
+    public void update(Message message)
+    {
+        messageRepository.save(message);
+    }
+
+    public List<Message> getMessagePostedByUser(int id)
+    {
+        return messageRepository.findAllByPostedBy(id);
+    }
 }

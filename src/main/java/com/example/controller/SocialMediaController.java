@@ -8,7 +8,9 @@ import javax.naming.AuthenticationException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -75,6 +77,17 @@ public class SocialMediaController {
         }
     }
 
+    @GetMapping("/accounts/{accountId}/messages")
+    public ResponseEntity retrieveAllMessagesFromUser(@PathVariable("accountId") int id)
+    {
+        try {
+            List<Message> messages = messageService.getMessagePostedByUser(id);
+            return new ResponseEntity<>(messages,HttpStatus.OK);
+        } catch (Exception e) {
+            // TODO: handle exception
+            return new ResponseEntity<>(HttpStatus.CONFLICT);
+        }
+    }
     @PostMapping(value ="/messages")
     public ResponseEntity<Message> createMessage(@RequestBody Message message)
     {
@@ -114,6 +127,39 @@ public class SocialMediaController {
             // TODO: handle exception
             return new ResponseEntity<>(HttpStatus.OK);
         }
+    }
+
+    @DeleteMapping("/messages/{messageId}")
+    public ResponseEntity<Integer> deleteMessage(@PathVariable("messageId") int id)
+    {
+        try {
+            Message message = messageService.getMessage(id);
+            messageService.deleteMessage(message);
+            return new ResponseEntity<>(1,HttpStatus.OK);
+        } catch (Exception e) {
+            // TODO: handle exception
+            return new ResponseEntity<>(HttpStatus.OK);
+        }
+    }
+
+    @PatchMapping("/messages/{messageId}")
+    public ResponseEntity<Integer> updateMessage(@PathVariable("messageId") int id, @RequestBody String updatedText)
+    {
+         try {
+            if(updatedText.length()<=255 && updatedText.length()>19)
+            {
+                Message message = messageService.getMessage(id);
+                message.setMessageText(updatedText);
+                System.out.println(message.getMessageText());
+                messageService.update(message);
+                return new ResponseEntity<>(1,HttpStatus.OK);
+            }
+        } catch (Exception e) {
+            // TODO: handle exception
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+
     }
 
 }
