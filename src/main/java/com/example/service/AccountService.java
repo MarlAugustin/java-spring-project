@@ -26,6 +26,10 @@ public class AccountService {
         return accountRepository.findByUsername(username).get();
     }
 
+    public Account getAccountById(int id){
+        return accountRepository.getById(id);
+    }
+
     public Account registration(String username, String password){
         Account account = new Account(username,password);
         accountRepository.save(account);
